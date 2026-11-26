@@ -7,8 +7,9 @@ import (
 )
 
 type AppConfiguration struct {
-	AppPort string
-	DB      DBConfig
+	AppPort  string
+	LogLevel string
+	DB       DBConfig
 }
 
 type DBConfig struct {
@@ -34,7 +35,8 @@ func (c DBConfig) URL() string {
 func Load() (*AppConfiguration, error) {
 	//Read secrets from environment variables
 	cfg := &AppConfiguration{
-		AppPort: getEnv("APP_PORT", "8080"),
+		AppPort:  getEnv("APP_PORT", "8080"),
+		LogLevel: getEnv("LOG_LEVEL", "INFO"),
 		DB: DBConfig{
 			Host:     getEnv("DB_HOST", "localhost"),
 			Port:     getEnv("POSTGRES_PORT", "5432"),

@@ -1,6 +1,7 @@
 package manufacturer
 
 import (
+	"log/slog"
 	"net/http"
 	"strconv"
 
@@ -8,11 +9,12 @@ import (
 )
 
 type ManufacturerHandler struct {
-	svc *ManufacturerService
+	svc    *ManufacturerService
+	logger *slog.Logger
 }
 
-func NewManufacturerHandler(svc *ManufacturerService) *ManufacturerHandler {
-	return &ManufacturerHandler{svc: svc}
+func NewManufacturerHandler(svc *ManufacturerService, log *slog.Logger) *ManufacturerHandler {
+	return &ManufacturerHandler{svc: svc, logger: log}
 }
 
 func (handler *ManufacturerHandler) GetAll(c *gin.Context) {
@@ -27,6 +29,9 @@ func (handler *ManufacturerHandler) GetAll(c *gin.Context) {
 func (handler *ManufacturerHandler) GetByID(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
+		handler.logger.Error("Invalid Manufacturer ID",
+			"id", c.Param("id"),
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -41,8 +46,11 @@ func (handler *ManufacturerHandler) GetByID(c *gin.Context) {
 
 func (handler *ManufacturerHandler) Create(c *gin.Context) {
 	var createManufacturer CreateManufacturer
-	err := c.BindJSON(&createManufacturer)
+	err := c.ShouldBindJSON(&createManufacturer)
 	if err != nil {
+		handler.logger.Error("Invalid CreateManufacturer request",
+			"error", err,
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -58,13 +66,19 @@ func (handler *ManufacturerHandler) Create(c *gin.Context) {
 func (handler *ManufacturerHandler) Update(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
+		handler.logger.Error("Invalid Manufacturer ID",
+			"id", c.Param("id"),
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	var updateManufacturer UpdateManufacturer
-	err = c.BindJSON(&updateManufacturer)
+	err = c.ShouldBindJSON(&updateManufacturer)
 	if err != nil {
+		handler.logger.Error("Invalid UpdateManufacturer request",
+			"error", err,
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -80,6 +94,9 @@ func (handler *ManufacturerHandler) Update(c *gin.Context) {
 func (handler *ManufacturerHandler) Delete(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
+		handler.logger.Error("Invalid Manufacturer ID",
+			"id", c.Param("id"),
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

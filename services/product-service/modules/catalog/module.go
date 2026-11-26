@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"log/slog"
 	"product-service/internal/infrastructure/database"
 	"product-service/modules/catalog/componenttype"
 	"product-service/modules/catalog/manufacturer"
@@ -15,20 +16,20 @@ type CatalogModule struct {
 	mdHandler *model.ModelHandler
 }
 
-func NewModule(db *database.DB) *CatalogModule {
-	ctRepo := componenttype.NewComponentTypeRepository(db)
-	ctSvc := componenttype.NewComponentTypeService(ctRepo)
+func NewModule(db *database.DB, log *slog.Logger) *CatalogModule {
+	ctRepo := componenttype.NewComponentTypeRepository(db, log)
+	ctSvc := componenttype.NewComponentTypeService(ctRepo, log)
 
-	mfRepo := manufacturer.NewManufacturerRepository(db)
-	mfSvc := manufacturer.NewManufacturerService(mfRepo)
+	mfRepo := manufacturer.NewManufacturerRepository(db, log)
+	mfSvc := manufacturer.NewManufacturerService(mfRepo, log)
 
-	mdRepo := model.NewModelRepository(db)
-	mdSvc := model.NewModelService(mdRepo)
+	mdRepo := model.NewModelRepository(db, log)
+	mdSvc := model.NewModelService(mdRepo, log)
 
 	return &CatalogModule{
-		ctHandler: componenttype.NewComponentTypeHandler(ctSvc),
-		mfHandler: manufacturer.NewManufacturerHandler(mfSvc),
-		mdHandler: model.NewModelHandler(mdSvc),
+		ctHandler: componenttype.NewComponentTypeHandler(ctSvc, log),
+		mfHandler: manufacturer.NewManufacturerHandler(mfSvc, log),
+		mdHandler: model.NewModelHandler(mdSvc, log),
 	}
 }
 

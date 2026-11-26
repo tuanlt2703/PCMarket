@@ -3,17 +3,19 @@ package componenttype
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"product-service/internal/infrastructure/database"
 
 	"github.com/jackc/pgx/v5"
 )
 
 type ComponentTypeRepository struct {
-	db *database.DB
+	db     *database.DB
+	logger *slog.Logger
 }
 
-func NewComponentTypeRepository(db *database.DB) *ComponentTypeRepository {
-	return &ComponentTypeRepository{db: db}
+func NewComponentTypeRepository(db *database.DB, log *slog.Logger) *ComponentTypeRepository {
+	return &ComponentTypeRepository{db: db, logger: log}
 }
 
 // A helper function to parse a component_types row to ComponentType struct

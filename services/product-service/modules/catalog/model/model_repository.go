@@ -3,17 +3,19 @@ package model
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"product-service/internal/infrastructure/database"
 
 	"github.com/jackc/pgx/v5"
 )
 
 type ModelRepository struct {
-	db *database.DB
+	db     *database.DB
+	logger *slog.Logger
 }
 
-func NewModelRepository(db *database.DB) *ModelRepository {
-	return &ModelRepository{db: db}
+func NewModelRepository(db *database.DB, log *slog.Logger) *ModelRepository {
+	return &ModelRepository{db: db, logger: log}
 }
 
 // A helper function to parse a model row to Model struct

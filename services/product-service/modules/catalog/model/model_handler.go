@@ -1,6 +1,7 @@
 package model
 
 import (
+	"log/slog"
 	"net/http"
 	"strconv"
 
@@ -8,11 +9,12 @@ import (
 )
 
 type ModelHandler struct {
-	svc *ModelService
+	svc    *ModelService
+	logger *slog.Logger
 }
 
-func NewModelHandler(svc *ModelService) *ModelHandler {
-	return &ModelHandler{svc: svc}
+func NewModelHandler(svc *ModelService, log *slog.Logger) *ModelHandler {
+	return &ModelHandler{svc: svc, logger: log}
 }
 
 func (handler *ModelHandler) GetAll(c *gin.Context) {
@@ -27,6 +29,9 @@ func (handler *ModelHandler) GetAll(c *gin.Context) {
 func (handler *ModelHandler) GetByID(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
+		handler.logger.Error("Invalid model ID",
+			"id", c.Param("id"),
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -41,8 +46,11 @@ func (handler *ModelHandler) GetByID(c *gin.Context) {
 
 func (handler *ModelHandler) Create(c *gin.Context) {
 	var createModel CreateModel
-	err := c.BindJSON(&createModel)
+	err := c.ShouldBindJSON(&createModel)
 	if err != nil {
+		handler.logger.Error("Invalid CreateModel request",
+			"error", err,
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -58,13 +66,19 @@ func (handler *ModelHandler) Create(c *gin.Context) {
 func (handler *ModelHandler) Update(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
+		handler.logger.Error("Invalid model ID",
+			"id", c.Param("id"),
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	var updateModel UpdateModel
-	err = c.BindJSON(&updateModel)
+	err = c.ShouldBindJSON(&updateModel)
 	if err != nil {
+		handler.logger.Error("Invalid UpdateModel request",
+			"error", err,
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -80,6 +94,9 @@ func (handler *ModelHandler) Update(c *gin.Context) {
 func (handler *ModelHandler) Delete(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
+		handler.logger.Error("Invalid Model ID",
+			"id", c.Param("id"),
+		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

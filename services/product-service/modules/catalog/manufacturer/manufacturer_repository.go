@@ -3,17 +3,19 @@ package manufacturer
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"product-service/internal/infrastructure/database"
 
 	"github.com/jackc/pgx/v5"
 )
 
 type ManufacturerRepository struct {
-	db *database.DB
+	db     *database.DB
+	logger *slog.Logger
 }
 
-func NewManufacturerRepository(db *database.DB) *ManufacturerRepository {
-	return &ManufacturerRepository{db: db}
+func NewManufacturerRepository(db *database.DB, log *slog.Logger) *ManufacturerRepository {
+	return &ManufacturerRepository{db: db, logger: log}
 }
 
 // A helper function to parse a manufacturers row to manufacturers struct
