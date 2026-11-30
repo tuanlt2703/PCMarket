@@ -11,6 +11,7 @@ import (
 func NewApp(db *database.DB, log *slog.Logger) *gin.Engine {
 	router := gin.New()
 	router.Use(gin.Recovery())
+	router.Use(RequestIDMiddleware(log))
 	router.Use(LoggingMiddleware(log))
 
 	publicAPIV1 := router.Group("/api/v1")

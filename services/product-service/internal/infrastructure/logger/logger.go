@@ -1,10 +1,13 @@
 package logger
 
 import (
+	"context"
 	"log/slog"
 	"os"
 	"strings"
 )
+
+type loggerContextKey struct{}
 
 func New(level string) *slog.Logger {
 	var logLevel slog.Level
@@ -25,4 +28,17 @@ func New(level string) *slog.Logger {
 	})
 
 	return slog.New(handler)
+}
+
+func WithContext(ctx context.Context, log *slog.Logger) context.Context {
+	return context.WithValue(ctx, loggerContextKey{}, log)
+}
+
+func FromContext(ctx context.Context, fallback *slog.Logger) *slog.Logger {
+	log, ok := ctx.Value(loggerContextKey{}).(*slog.Logger)
+	if ok && log != nil {
+		return log
+	}
+
+	return fallback
 }

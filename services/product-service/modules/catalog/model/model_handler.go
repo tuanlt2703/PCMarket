@@ -3,6 +3,7 @@ package model
 import (
 	"log/slog"
 	"net/http"
+	"product-service/internal/infrastructure/logger"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
@@ -18,7 +19,7 @@ func NewModelHandler(svc *ModelService, log *slog.Logger) *ModelHandler {
 }
 
 func (handler *ModelHandler) GetAll(c *gin.Context) {
-	mdList, err := handler.svc.GetAll()
+	mdList, err := handler.svc.GetAll(c.Request.Context())
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"Error": err.Error()})
 		return
@@ -27,16 +28,19 @@ func (handler *ModelHandler) GetAll(c *gin.Context) {
 }
 
 func (handler *ModelHandler) GetByID(c *gin.Context) {
+	ctx := c.Request.Context()
+	log := logger.FromContext(ctx, handler.logger)
+
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		handler.logger.Error("Invalid model ID",
+		log.ErrorContext(ctx, "Invalid model ID",
 			"id", c.Param("id"),
 		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	md, err := handler.svc.GetByID(id)
+	md, err := handler.svc.GetByID(c.Request.Context(), id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -45,17 +49,20 @@ func (handler *ModelHandler) GetByID(c *gin.Context) {
 }
 
 func (handler *ModelHandler) Create(c *gin.Context) {
+	ctx := c.Request.Context()
+	log := logger.FromContext(ctx, handler.logger)
+
 	var createModel CreateModel
 	err := c.ShouldBindJSON(&createModel)
 	if err != nil {
-		handler.logger.Error("Invalid CreateModel request",
+		log.ErrorContext(ctx, "Invalid CreateModel request",
 			"error", err,
 		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	md, err := handler.svc.Create(createModel)
+	md, err := handler.svc.Create(c.Request.Context(), createModel)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -64,9 +71,12 @@ func (handler *ModelHandler) Create(c *gin.Context) {
 }
 
 func (handler *ModelHandler) Update(c *gin.Context) {
+	ctx := c.Request.Context()
+	log := logger.FromContext(ctx, handler.logger)
+
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		handler.logger.Error("Invalid model ID",
+		log.ErrorContext(ctx, "Invalid model ID",
 			"id", c.Param("id"),
 		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -76,14 +86,14 @@ func (handler *ModelHandler) Update(c *gin.Context) {
 	var updateModel UpdateModel
 	err = c.ShouldBindJSON(&updateModel)
 	if err != nil {
-		handler.logger.Error("Invalid UpdateModel request",
+		log.ErrorContext(ctx, "Invalid UpdateModel request",
 			"error", err,
 		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	md, err := handler.svc.Update(id, updateModel)
+	md, err := handler.svc.Update(c.Request.Context(), id, updateModel)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -92,16 +102,19 @@ func (handler *ModelHandler) Update(c *gin.Context) {
 }
 
 func (handler *ModelHandler) Delete(c *gin.Context) {
+	ctx := c.Request.Context()
+	log := logger.FromContext(ctx, handler.logger)
+
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		handler.logger.Error("Invalid Model ID",
+		log.ErrorContext(ctx, "Invalid Model ID",
 			"id", c.Param("id"),
 		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	err = handler.svc.Delete(id)
+	err = handler.svc.Delete(c.Request.Context(), id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

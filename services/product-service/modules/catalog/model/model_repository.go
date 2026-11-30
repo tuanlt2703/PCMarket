@@ -28,10 +28,10 @@ func parseModel(row pgx.Row) (Model, error) {
 	return md, err
 }
 
-func (repo *ModelRepository) GetAll() ([]Model, error) {
+func (repo *ModelRepository) GetAll(ctx context.Context) ([]Model, error) {
 	query := `select * from model_detail order by model_name, id`
 
-	rows, err := repo.db.Conn().Query(context.Background(), query)
+	rows, err := repo.db.Conn().Query(ctx, query)
 	if err != nil {
 		return nil, err
 	}
@@ -51,10 +51,10 @@ func (repo *ModelRepository) GetAll() ([]Model, error) {
 	return mdList, nil
 }
 
-func (repo *ModelRepository) GetByID(id int) (Model, error) {
+func (repo *ModelRepository) GetByID(ctx context.Context, id int) (Model, error) {
 	query := `select * from model_detail where id = $1`
 
-	row := repo.db.Conn().QueryRow(context.Background(), query, id)
+	row := repo.db.Conn().QueryRow(ctx, query, id)
 
 	md, err := parseModel(row)
 	if err != nil {
@@ -63,8 +63,7 @@ func (repo *ModelRepository) GetByID(id int) (Model, error) {
 	return md, nil
 }
 
-func (repo *ModelRepository) Create(createModel CreateModel) (Model, error) {
-	ctx := context.Background()
+func (repo *ModelRepository) Create(ctx context.Context, createModel CreateModel) (Model, error) {
 	var md Model
 	err := pgx.BeginFunc(ctx, repo.db.Conn(), func(tx pgx.Tx) error {
 		query := `insert into models (component_type_id, manufacturer_id, model_name, description, release_date, is_active)
@@ -93,9 +92,7 @@ func (repo *ModelRepository) Create(createModel CreateModel) (Model, error) {
 	return md, nil
 }
 
-func (repo *ModelRepository) Update(id int, updateModel UpdateModel) (Model, error) {
-	ctx := context.Background()
-
+func (repo *ModelRepository) Update(ctx context.Context, id int, updateModel UpdateModel) (Model, error) {
 	var md Model
 	err := pgx.BeginFunc(ctx, repo.db.Conn(), func(tx pgx.Tx) error {
 		query := `update models
@@ -130,10 +127,10 @@ func (repo *ModelRepository) Update(id int, updateModel UpdateModel) (Model, err
 	return md, nil
 }
 
-func (repo *ModelRepository) Delete(id int) error {
+func (repo *ModelRepository) Delete(ctx context.Context, id int) error {
 	query := `delete from models where id = $1`
 
-	result, err := repo.db.Conn().Exec(context.Background(), query, id)
+	result, err := repo.db.Conn().Exec(ctx, query, id)
 	if err != nil {
 		return err
 	}
