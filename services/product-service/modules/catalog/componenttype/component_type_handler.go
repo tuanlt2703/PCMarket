@@ -3,6 +3,7 @@ package componenttype
 import (
 	"log/slog"
 	"net/http"
+	"product-service/internal/infrastructure/logger"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
@@ -18,7 +19,7 @@ func NewComponentTypeHandler(svc *ComponentTypeService, log *slog.Logger) *Compo
 }
 
 func (handler *ComponentTypeHandler) GetAll(c *gin.Context) {
-	ctList, err := handler.svc.GetAll()
+	ctList, err := handler.svc.GetAll(c.Request.Context())
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"Error": err.Error()})
 		return
@@ -27,16 +28,19 @@ func (handler *ComponentTypeHandler) GetAll(c *gin.Context) {
 }
 
 func (handler *ComponentTypeHandler) GetByID(c *gin.Context) {
+	ctx := c.Request.Context()
+	log := logger.FromContext(ctx, handler.logger)
+
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		handler.logger.Error("Invalid ComponentType ID",
+		log.ErrorContext(ctx, "Invalid ComponentType ID",
 			"id", c.Param("id"),
 		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	ct, err := handler.svc.GetByID(id)
+	ct, err := handler.svc.GetByID(c.Request.Context(), id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -45,17 +49,20 @@ func (handler *ComponentTypeHandler) GetByID(c *gin.Context) {
 }
 
 func (handler *ComponentTypeHandler) Create(c *gin.Context) {
+	ctx := c.Request.Context()
+	log := logger.FromContext(ctx, handler.logger)
+
 	var createComponentType CreateComponentType
 	err := c.ShouldBindJSON(&createComponentType)
 	if err != nil {
-		handler.logger.Error("Invalid CreateComponentType request",
+		log.ErrorContext(ctx, "Invalid CreateComponentType request",
 			"error", err,
 		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	ct, err := handler.svc.Create(createComponentType)
+	ct, err := handler.svc.Create(c.Request.Context(), createComponentType)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -64,9 +71,12 @@ func (handler *ComponentTypeHandler) Create(c *gin.Context) {
 }
 
 func (handler *ComponentTypeHandler) Update(c *gin.Context) {
+	ctx := c.Request.Context()
+	log := logger.FromContext(ctx, handler.logger)
+
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		handler.logger.Error("Invalid ComponentType ID",
+		log.ErrorContext(ctx, "Invalid ComponentType ID",
 			"id", c.Param("id"),
 		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -76,14 +86,14 @@ func (handler *ComponentTypeHandler) Update(c *gin.Context) {
 	var updateComponentType UpdateComponentType
 	err = c.ShouldBindJSON(&updateComponentType)
 	if err != nil {
-		handler.logger.Error("Invalid UpdateComponentType request",
+		log.ErrorContext(ctx, "Invalid UpdateComponentType request",
 			"error", err,
 		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	ct, err := handler.svc.Update(id, updateComponentType)
+	ct, err := handler.svc.Update(c.Request.Context(), id, updateComponentType)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -92,16 +102,19 @@ func (handler *ComponentTypeHandler) Update(c *gin.Context) {
 }
 
 func (handler *ComponentTypeHandler) Delete(c *gin.Context) {
+	ctx := c.Request.Context()
+	log := logger.FromContext(ctx, handler.logger)
+
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		handler.logger.Error("Invalid ComponentType ID",
+		log.ErrorContext(ctx, "Invalid ComponentType ID",
 			"id", c.Param("id"),
 		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	err = handler.svc.Delete(id)
+	err = handler.svc.Delete(c.Request.Context(), id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

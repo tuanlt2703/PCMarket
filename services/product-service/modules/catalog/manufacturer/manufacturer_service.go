@@ -1,6 +1,10 @@
 package manufacturer
 
-import "log/slog"
+import (
+	"context"
+	"log/slog"
+	"product-service/internal/infrastructure/logger"
+)
 
 type ManufacturerService struct {
 	repo   *ManufacturerRepository
@@ -11,10 +15,11 @@ func NewManufacturerService(repo *ManufacturerRepository, log *slog.Logger) *Man
 	return &ManufacturerService{repo: repo, logger: log}
 }
 
-func (svc *ManufacturerService) GetAll() ([]Manufacturer, error) {
+func (svc *ManufacturerService) GetAll(ctx context.Context) ([]Manufacturer, error) {
+	log := logger.FromContext(ctx, svc.logger)
 	result, err := svc.repo.GetAll()
 	if err != nil {
-		svc.logger.Error("Failed to get Manufacturers",
+		log.ErrorContext(ctx, "Failed to get Manufacturers",
 			"error", err,
 		)
 	}
@@ -22,10 +27,11 @@ func (svc *ManufacturerService) GetAll() ([]Manufacturer, error) {
 	return result, nil
 }
 
-func (svc *ManufacturerService) GetByID(id int) (Manufacturer, error) {
+func (svc *ManufacturerService) GetByID(ctx context.Context, id int) (Manufacturer, error) {
+	log := logger.FromContext(ctx, svc.logger)
 	result, err := svc.repo.GetByID(id)
 	if err != nil {
-		svc.logger.Error("Failed to get Manufacturer",
+		log.ErrorContext(ctx, "Failed to get Manufacturer",
 			"id", id,
 			"error", err,
 		)
@@ -34,10 +40,11 @@ func (svc *ManufacturerService) GetByID(id int) (Manufacturer, error) {
 	return result, nil
 }
 
-func (svc *ManufacturerService) Create(createManufacturer CreateManufacturer) (Manufacturer, error) {
+func (svc *ManufacturerService) Create(ctx context.Context, createManufacturer CreateManufacturer) (Manufacturer, error) {
+	log := logger.FromContext(ctx, svc.logger)
 	result, err := svc.repo.Create(createManufacturer)
 	if err != nil {
-		svc.logger.Error("Failed to create Manufacturer",
+		log.ErrorContext(ctx, "Failed to create Manufacturer",
 			"name", createManufacturer.Name,
 			"error", err,
 		)
@@ -52,10 +59,11 @@ func (svc *ManufacturerService) Create(createManufacturer CreateManufacturer) (M
 	return result, nil
 }
 
-func (svc *ManufacturerService) Update(id int, updateManufacturer UpdateManufacturer) (Manufacturer, error) {
+func (svc *ManufacturerService) Update(ctx context.Context, id int, updateManufacturer UpdateManufacturer) (Manufacturer, error) {
+	log := logger.FromContext(ctx, svc.logger)
 	result, err := svc.repo.Update(id, updateManufacturer)
 	if err != nil {
-		svc.logger.Error("Failed to update Manufacturer",
+		log.ErrorContext(ctx, "Failed to update Manufacturer",
 			"id", id,
 			"error", err,
 		)
@@ -69,10 +77,11 @@ func (svc *ManufacturerService) Update(id int, updateManufacturer UpdateManufact
 	return result, nil
 }
 
-func (svc *ManufacturerService) Delete(id int) error {
+func (svc *ManufacturerService) Delete(ctx context.Context, id int) error {
+	log := logger.FromContext(ctx, svc.logger)
 	err := svc.repo.Delete(id)
 	if err != nil {
-		svc.logger.Error("Failed to delete Manufacturer",
+		log.ErrorContext(ctx, "Failed to delete Manufacturer",
 			"id", id,
 			"error", err,
 		)
