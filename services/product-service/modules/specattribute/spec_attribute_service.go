@@ -132,21 +132,21 @@ func (svc *SpecAttributeService) TypeCreate(ctx context.Context, attribute_type 
 		)
 	}
 
-	sa, err := svc.repo.TypeCreate(ctx, table_name, createSpecAttribute)
+	newSA, err := svc.repo.TypeCreate(ctx, table_name, createSpecAttribute)
 	if err != nil {
 		log.ErrorContext(ctx, "Failed to create SpecAttribute",
 			"name", createSpecAttribute.Name,
 			"error", err,
 		)
-		return sa, err
+		return newSA, err
 	}
 
 	svc.logger.Info("SpecAttribute created",
-		"id", sa.ID,
-		"name", sa.Name,
+		"id", newSA.ID,
+		"name", newSA.Name,
 	)
 
-	return sa, nil
+	return newSA, nil
 }
 
 func (svc *SpecAttributeService) TypeUpdate(ctx context.Context, attribute_type string, id int, updateSpecAttribute UpdateSpecAttribute) (SpecAttribute, error) {
@@ -159,20 +159,20 @@ func (svc *SpecAttributeService) TypeUpdate(ctx context.Context, attribute_type 
 		)
 	}
 
-	sa, err := svc.repo.TypeUpdate(ctx, table_name, id, updateSpecAttribute)
+	updatedSA, err := svc.repo.TypeUpdate(ctx, table_name, id, updateSpecAttribute)
 	if err != nil {
 		log.ErrorContext(ctx, "Failed to update SpecAttribute",
 			"id", id,
 			"error", err,
 		)
-		return sa, err
+		return updatedSA, err
 	}
 
 	svc.logger.Info("SpecAttribute updated",
 		"id", id,
 	)
 
-	return sa, nil
+	return updatedSA, nil
 }
 func (svc *SpecAttributeService) TypeDelete(ctx context.Context, attribute_type string, id int) error {
 	log := logger.FromContext(ctx, svc.logger)

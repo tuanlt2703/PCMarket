@@ -40,7 +40,7 @@ func (handler *ComponentTypeHandler) GetByID(c *gin.Context) {
 		return
 	}
 
-	ct, err := handler.svc.GetByID(c.Request.Context(), id)
+	ct, err := handler.svc.GetByID(ctx, id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -62,12 +62,12 @@ func (handler *ComponentTypeHandler) Create(c *gin.Context) {
 		return
 	}
 
-	ct, err := handler.svc.Create(c.Request.Context(), createComponentType)
+	newCT, err := handler.svc.Create(ctx, createComponentType)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusCreated, ct)
+	c.JSON(http.StatusCreated, newCT)
 }
 
 func (handler *ComponentTypeHandler) Update(c *gin.Context) {
@@ -93,12 +93,12 @@ func (handler *ComponentTypeHandler) Update(c *gin.Context) {
 		return
 	}
 
-	ct, err := handler.svc.Update(c.Request.Context(), id, updateComponentType)
+	updatedCT, err := handler.svc.Update(ctx, id, updateComponentType)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, ct)
+	c.JSON(http.StatusOK, updatedCT)
 }
 
 func (handler *ComponentTypeHandler) Delete(c *gin.Context) {
@@ -114,7 +114,7 @@ func (handler *ComponentTypeHandler) Delete(c *gin.Context) {
 		return
 	}
 
-	err = handler.svc.Delete(c.Request.Context(), id)
+	err = handler.svc.Delete(ctx, id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

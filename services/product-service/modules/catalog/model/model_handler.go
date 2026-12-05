@@ -40,7 +40,7 @@ func (handler *ModelHandler) GetByID(c *gin.Context) {
 		return
 	}
 
-	md, err := handler.svc.GetByID(c.Request.Context(), id)
+	md, err := handler.svc.GetByID(ctx, id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -62,12 +62,12 @@ func (handler *ModelHandler) Create(c *gin.Context) {
 		return
 	}
 
-	md, err := handler.svc.Create(c.Request.Context(), createModel)
+	newMD, err := handler.svc.Create(ctx, createModel)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusCreated, md)
+	c.JSON(http.StatusCreated, newMD)
 }
 
 func (handler *ModelHandler) Update(c *gin.Context) {
@@ -93,12 +93,12 @@ func (handler *ModelHandler) Update(c *gin.Context) {
 		return
 	}
 
-	md, err := handler.svc.Update(c.Request.Context(), id, updateModel)
+	updatedMD, err := handler.svc.Update(ctx, id, updateModel)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusAccepted, md)
+	c.JSON(http.StatusAccepted, updatedMD)
 }
 
 func (handler *ModelHandler) Delete(c *gin.Context) {
@@ -114,7 +114,7 @@ func (handler *ModelHandler) Delete(c *gin.Context) {
 		return
 	}
 
-	err = handler.svc.Delete(c.Request.Context(), id)
+	err = handler.svc.Delete(ctx, id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

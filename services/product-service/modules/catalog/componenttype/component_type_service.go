@@ -17,69 +17,69 @@ func NewComponentTypeService(repo *ComponentTypeRepository, log *slog.Logger) *C
 
 func (svc *ComponentTypeService) GetAll(ctx context.Context) ([]ComponentType, error) {
 	log := logger.FromContext(ctx, svc.logger)
-	result, err := svc.repo.GetAll()
+	ctList, err := svc.repo.GetAll(ctx)
 	if err != nil {
-		log.ErrorContext(ctx, "Failed to get ComponentTypes",
+		log.ErrorContext(ctx, "Failed to get all ComponentTypes",
 			"error", err,
 		)
 	}
 
-	return result, nil
+	return ctList, nil
 }
 
 func (svc *ComponentTypeService) GetByID(ctx context.Context, id int) (ComponentType, error) {
 	log := logger.FromContext(ctx, svc.logger)
-	result, err := svc.repo.GetByID(id)
+	ct, err := svc.repo.GetByID(ctx, id)
 	if err != nil {
-		log.ErrorContext(ctx, "Failed to get ComponentType",
+		log.ErrorContext(ctx, "Failed to get specific ComponentType",
 			"id", id,
 			"error", err,
 		)
 	}
 
-	return result, nil
+	return ct, nil
 }
 
 func (svc *ComponentTypeService) Create(ctx context.Context, createComponentType CreateComponentType) (ComponentType, error) {
 	log := logger.FromContext(ctx, svc.logger)
-	result, err := svc.repo.Create(createComponentType)
+	newCT, err := svc.repo.Create(ctx, createComponentType)
 	if err != nil {
-		log.ErrorContext(ctx, "Failed to create ComponentType",
+		log.ErrorContext(ctx, "Failed to create new ComponentType",
 			"name", createComponentType.Name,
 			"error", err,
 		)
-		return result, err
+		return newCT, err
 	}
 
-	svc.logger.Info("ComponentType created",
-		"id", result.ID,
-		"name", result.Name,
+	svc.logger.Info("New ComponentType created",
+		"id", newCT.ID,
+		"name", newCT.Name,
 	)
 
-	return result, nil
+	return newCT, nil
 }
 
 func (svc *ComponentTypeService) Update(ctx context.Context, id int, updateComponentType UpdateComponentType) (ComponentType, error) {
 	log := logger.FromContext(ctx, svc.logger)
-	result, err := svc.repo.Update(id, updateComponentType)
+	updatedCT, err := svc.repo.Update(ctx, id, updateComponentType)
 	if err != nil {
 		log.ErrorContext(ctx, "Failed to update ComponentType",
 			"id", id,
 			"error", err,
 		)
-		return result, err
+		return updatedCT, err
 	}
 
 	svc.logger.Info("ComponentType updated",
 		"id", id,
 	)
 
-	return result, nil
+	return updatedCT, nil
 }
 
 func (svc *ComponentTypeService) Delete(ctx context.Context, id int) error {
 	log := logger.FromContext(ctx, svc.logger)
-	err := svc.repo.Delete(id)
+	err := svc.repo.Delete(ctx, id)
 	if err != nil {
 		log.ErrorContext(ctx, "Failed to delete ComponentType",
 			"id", id,

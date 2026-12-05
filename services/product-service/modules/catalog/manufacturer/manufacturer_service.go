@@ -17,19 +17,19 @@ func NewManufacturerService(repo *ManufacturerRepository, log *slog.Logger) *Man
 
 func (svc *ManufacturerService) GetAll(ctx context.Context) ([]Manufacturer, error) {
 	log := logger.FromContext(ctx, svc.logger)
-	result, err := svc.repo.GetAll()
+	mfList, err := svc.repo.GetAll(ctx)
 	if err != nil {
-		log.ErrorContext(ctx, "Failed to get Manufacturers",
+		log.ErrorContext(ctx, "Failed to get All Manufacturers",
 			"error", err,
 		)
 	}
 
-	return result, nil
+	return mfList, nil
 }
 
 func (svc *ManufacturerService) GetByID(ctx context.Context, id int) (Manufacturer, error) {
 	log := logger.FromContext(ctx, svc.logger)
-	result, err := svc.repo.GetByID(id)
+	mf, err := svc.repo.GetByID(ctx, id)
 	if err != nil {
 		log.ErrorContext(ctx, "Failed to get Manufacturer",
 			"id", id,
@@ -37,49 +37,49 @@ func (svc *ManufacturerService) GetByID(ctx context.Context, id int) (Manufactur
 		)
 	}
 
-	return result, nil
+	return mf, nil
 }
 
 func (svc *ManufacturerService) Create(ctx context.Context, createManufacturer CreateManufacturer) (Manufacturer, error) {
 	log := logger.FromContext(ctx, svc.logger)
-	result, err := svc.repo.Create(createManufacturer)
+	newMF, err := svc.repo.Create(ctx, createManufacturer)
 	if err != nil {
 		log.ErrorContext(ctx, "Failed to create Manufacturer",
 			"name", createManufacturer.Name,
 			"error", err,
 		)
-		return result, err
+		return newMF, err
 	}
 
-	svc.logger.Info("Model created",
-		"id", result.ID,
-		"name", result.Name,
+	svc.logger.Info("New Manufacturer created",
+		"id", newMF.ID,
+		"name", newMF.Name,
 	)
 
-	return result, nil
+	return newMF, nil
 }
 
 func (svc *ManufacturerService) Update(ctx context.Context, id int, updateManufacturer UpdateManufacturer) (Manufacturer, error) {
 	log := logger.FromContext(ctx, svc.logger)
-	result, err := svc.repo.Update(id, updateManufacturer)
+	updatedMF, err := svc.repo.Update(ctx, id, updateManufacturer)
 	if err != nil {
 		log.ErrorContext(ctx, "Failed to update Manufacturer",
 			"id", id,
 			"error", err,
 		)
-		return result, err
+		return updatedMF, err
 	}
 
 	svc.logger.Info("Manufacturer updated",
 		"id", id,
 	)
 
-	return result, nil
+	return updatedMF, nil
 }
 
 func (svc *ManufacturerService) Delete(ctx context.Context, id int) error {
 	log := logger.FromContext(ctx, svc.logger)
-	err := svc.repo.Delete(id)
+	err := svc.repo.Delete(ctx, id)
 	if err != nil {
 		log.ErrorContext(ctx, "Failed to delete Manufacturer",
 			"id", id,

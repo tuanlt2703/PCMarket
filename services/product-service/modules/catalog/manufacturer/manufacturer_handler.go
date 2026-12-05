@@ -40,7 +40,7 @@ func (handler *ManufacturerHandler) GetByID(c *gin.Context) {
 		return
 	}
 
-	mf, err := handler.svc.GetByID(c.Request.Context(), id)
+	mf, err := handler.svc.GetByID(ctx, id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -62,12 +62,12 @@ func (handler *ManufacturerHandler) Create(c *gin.Context) {
 		return
 	}
 
-	mf, err := handler.svc.Create(c.Request.Context(), createManufacturer)
+	newMF, err := handler.svc.Create(ctx, createManufacturer)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusCreated, mf)
+	c.JSON(http.StatusCreated, newMF)
 }
 
 func (handler *ManufacturerHandler) Update(c *gin.Context) {
@@ -93,12 +93,12 @@ func (handler *ManufacturerHandler) Update(c *gin.Context) {
 		return
 	}
 
-	mf, err := handler.svc.Update(c.Request.Context(), id, updateManufacturer)
+	updatedMF, err := handler.svc.Update(ctx, id, updateManufacturer)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, mf)
+	c.JSON(http.StatusOK, updatedMF)
 }
 
 func (handler *ManufacturerHandler) Delete(c *gin.Context) {
@@ -114,7 +114,7 @@ func (handler *ManufacturerHandler) Delete(c *gin.Context) {
 		return
 	}
 
-	err = handler.svc.Delete(c.Request.Context(), id)
+	err = handler.svc.Delete(ctx, id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

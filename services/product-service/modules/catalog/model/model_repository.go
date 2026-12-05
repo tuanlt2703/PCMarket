@@ -64,7 +64,7 @@ func (repo *ModelRepository) GetByID(ctx context.Context, id int) (Model, error)
 }
 
 func (repo *ModelRepository) Create(ctx context.Context, createModel CreateModel) (Model, error) {
-	var md Model
+	var newMD Model
 	err := pgx.BeginFunc(ctx, repo.db.Conn(), func(tx pgx.Tx) error {
 		query := `insert into models (component_type_id, manufacturer_id, model_name, description, release_date, is_active)
 		          values ($1, $2, $3, $4, $5::date, coalesce($6, TRUE))
@@ -82,18 +82,18 @@ func (repo *ModelRepository) Create(ctx context.Context, createModel CreateModel
 			return err
 		}
 
-		md, err = parseModel(tx.QueryRow(ctx, `select * from model_detail where id = $1`, id))
+		newMD, err = parseModel(tx.QueryRow(ctx, `select * from model_detail where id = $1`, id))
 		return err
 	})
 
 	if err != nil {
 		return Model{}, err
 	}
-	return md, nil
+	return newMD, nil
 }
 
 func (repo *ModelRepository) Update(ctx context.Context, id int, updateModel UpdateModel) (Model, error) {
-	var md Model
+	var updatedMD Model
 	err := pgx.BeginFunc(ctx, repo.db.Conn(), func(tx pgx.Tx) error {
 		query := `update models
 	                 set model_name = $1,
@@ -117,14 +117,14 @@ func (repo *ModelRepository) Update(ctx context.Context, id int, updateModel Upd
 			return fmt.Errorf("Not found any row matches id %v", id)
 		}
 
-		md, err = parseModel(tx.QueryRow(ctx, `select * from model_detail where id = $1`, id))
+		updatedMD, err = parseModel(tx.QueryRow(ctx, `select * from model_detail where id = $1`, id))
 		return err
 	})
 
 	if err != nil {
 		return Model{}, err
 	}
-	return md, nil
+	return updatedMD, nil
 }
 
 func (repo *ModelRepository) Delete(ctx context.Context, id int) error {

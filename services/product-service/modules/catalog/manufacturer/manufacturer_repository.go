@@ -25,10 +25,10 @@ func parseManufacturer(row pgx.Row) (Manufacturer, error) {
 	return mf, err
 }
 
-func (repo *ManufacturerRepository) GetAll() ([]Manufacturer, error) {
+func (repo *ManufacturerRepository) GetAll(ctx context.Context) ([]Manufacturer, error) {
 	query := "select * from manufacturers order by name"
 
-	rows, err := repo.db.Conn().Query(context.Background(), query)
+	rows, err := repo.db.Conn().Query(ctx, query)
 	if err != nil {
 		return nil, err
 	}
@@ -48,10 +48,10 @@ func (repo *ManufacturerRepository) GetAll() ([]Manufacturer, error) {
 	return mfList, nil
 }
 
-func (repo *ManufacturerRepository) GetByID(id int) (Manufacturer, error) {
+func (repo *ManufacturerRepository) GetByID(ctx context.Context, id int) (Manufacturer, error) {
 	query := "select * from manufacturers where id = $1 order by name"
 
-	row := repo.db.Conn().QueryRow(context.Background(), query, id)
+	row := repo.db.Conn().QueryRow(ctx, query, id)
 
 	mf, err := parseManufacturer(row)
 	if err != nil {
@@ -60,45 +60,45 @@ func (repo *ManufacturerRepository) GetByID(id int) (Manufacturer, error) {
 	return mf, nil
 }
 
-func (repo *ManufacturerRepository) Create(createManufacturer CreateManufacturer) (Manufacturer, error) {
+func (repo *ManufacturerRepository) Create(ctx context.Context, createManufacturer CreateManufacturer) (Manufacturer, error) {
 	query := `insert into manufacturers (name, description, is_active)
 	          values ($1, $2, coalesce($3, true)) returning *`
 
-	row := repo.db.Conn().QueryRow(context.Background(), query,
+	row := repo.db.Conn().QueryRow(ctx, query,
 		createManufacturer.Name,
 		createManufacturer.Description,
 		createManufacturer.IsActive)
 
-	mf, err := parseManufacturer(row)
+	newMF, err := parseManufacturer(row)
 	if err != nil {
 		return Manufacturer{}, err
 	}
-	return mf, nil
+	return newMF, nil
 }
 
-func (repo *ManufacturerRepository) Update(id int, updateManufacturer UpdateManufacturer) (Manufacturer, error) {
+func (repo *ManufacturerRepository) Update(ctx context.Context, id int, updateManufacturer UpdateManufacturer) (Manufacturer, error) {
 	query := `update manufacturers
 	             set description = coalesce($1, description),
 			         is_active = coalesce($2, is_active)
 	           where id = $3
 			   returning *`
 
-	row := repo.db.Conn().QueryRow(context.Background(), query,
+	row := repo.db.Conn().QueryRow(ctx, query,
 		updateManufacturer.Description,
 		updateManufacturer.IsActive,
 		id)
 
-	mf, err := parseManufacturer(row)
+	updatedMF, err := parseManufacturer(row)
 	if err != nil {
 		return Manufacturer{}, err
 	}
-	return mf, nil
+	return updatedMF, nil
 }
 
-func (repo *ManufacturerRepository) Delete(id int) error {
+func (repo *ManufacturerRepository) Delete(ctx context.Context, id int) error {
 	query := `delete from manufacturers where id = $1`
 
-	result, err := repo.db.Conn().Exec(context.Background(), query, id)
+	result, err := repo.db.Conn().Exec(ctx, query, id)
 	if err != nil {
 		return err
 	}

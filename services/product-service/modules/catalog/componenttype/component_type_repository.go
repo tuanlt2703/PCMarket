@@ -25,10 +25,10 @@ func parseComponentType(row pgx.Row) (ComponentType, error) {
 	return ct, err
 }
 
-func (repo *ComponentTypeRepository) GetAll() ([]ComponentType, error) {
+func (repo *ComponentTypeRepository) GetAll(ctx context.Context) ([]ComponentType, error) {
 	query := "select * from component_types order by name"
 
-	rows, err := repo.db.Conn().Query(context.Background(), query)
+	rows, err := repo.db.Conn().Query(ctx, query)
 	if err != nil {
 		return nil, err
 	}
@@ -48,10 +48,10 @@ func (repo *ComponentTypeRepository) GetAll() ([]ComponentType, error) {
 	return ctList, nil
 }
 
-func (repo *ComponentTypeRepository) GetByID(id int) (ComponentType, error) {
+func (repo *ComponentTypeRepository) GetByID(ctx context.Context, id int) (ComponentType, error) {
 	query := "select * from component_types where id = $1"
 
-	row := repo.db.Conn().QueryRow(context.Background(), query, id)
+	row := repo.db.Conn().QueryRow(ctx, query, id)
 
 	ct, err := parseComponentType(row)
 	if err != nil {
@@ -60,11 +60,11 @@ func (repo *ComponentTypeRepository) GetByID(id int) (ComponentType, error) {
 	return ct, nil
 }
 
-func (repo *ComponentTypeRepository) Create(createComponentType CreateComponentType) (ComponentType, error) {
+func (repo *ComponentTypeRepository) Create(ctx context.Context, createComponentType CreateComponentType) (ComponentType, error) {
 	query := `insert into component_types (name, description, is_active)
 	          values ($1, $2, coalesce($3, true)) returning *`
 
-	row := repo.db.Conn().QueryRow(context.Background(), query,
+	row := repo.db.Conn().QueryRow(ctx, query,
 		createComponentType.Name,
 		createComponentType.Description,
 		createComponentType.IsActive)
@@ -76,14 +76,14 @@ func (repo *ComponentTypeRepository) Create(createComponentType CreateComponentT
 	return ct, nil
 }
 
-func (repo *ComponentTypeRepository) Update(id int, updateComponentType UpdateComponentType) (ComponentType, error) {
+func (repo *ComponentTypeRepository) Update(ctx context.Context, id int, updateComponentType UpdateComponentType) (ComponentType, error) {
 	query := `update component_types
 	             set description = coalesce($1, description),
 			         is_active = coalesce($2, is_active)
 	           where id = $3 
 			   returning *`
 
-	row := repo.db.Conn().QueryRow(context.Background(), query,
+	row := repo.db.Conn().QueryRow(ctx, query,
 		updateComponentType.Description,
 		updateComponentType.IsActive,
 		id)
@@ -95,10 +95,10 @@ func (repo *ComponentTypeRepository) Update(id int, updateComponentType UpdateCo
 	return ct, nil
 }
 
-func (repo *ComponentTypeRepository) Delete(id int) error {
+func (repo *ComponentTypeRepository) Delete(ctx context.Context, id int) error {
 	query := `delete from component_types where id = $1`
 
-	result, err := repo.db.Conn().Exec(context.Background(), query, id)
+	result, err := repo.db.Conn().Exec(ctx, query, id)
 	if err != nil {
 		return err
 	}

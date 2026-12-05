@@ -49,12 +49,12 @@ func (handler *SpecAttributeHandler) TypeGetByID(c *gin.Context) {
 		return
 	}
 
-	ct, err := handler.svc.TypeGetByID(c.Request.Context(), attribute_type, id)
+	sa, err := handler.svc.TypeGetByID(c.Request.Context(), attribute_type, id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, ct)
+	c.JSON(http.StatusOK, sa)
 }
 
 func (handler *SpecAttributeHandler) TypeCreate(c *gin.Context) {
@@ -71,12 +71,12 @@ func (handler *SpecAttributeHandler) TypeCreate(c *gin.Context) {
 		return
 	}
 	attribute_type := c.Param("type")
-	ct, err := handler.svc.TypeCreate(c.Request.Context(), attribute_type, createSpecAttribute)
+	newSA, err := handler.svc.TypeCreate(c.Request.Context(), attribute_type, createSpecAttribute)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusCreated, ct)
+	c.JSON(http.StatusCreated, newSA)
 }
 
 func (handler *SpecAttributeHandler) TypeUpdate(c *gin.Context) {
@@ -103,12 +103,12 @@ func (handler *SpecAttributeHandler) TypeUpdate(c *gin.Context) {
 	}
 
 	attribute_type := c.Param("type")
-	ct, err := handler.svc.TypeUpdate(c.Request.Context(), attribute_type, id, updateSpecAttribute)
+	updatedSA, err := handler.svc.TypeUpdate(c.Request.Context(), attribute_type, id, updateSpecAttribute)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, ct)
+	c.JSON(http.StatusOK, updatedSA)
 }
 
 func (handler *SpecAttributeHandler) TypeDelete(c *gin.Context) {

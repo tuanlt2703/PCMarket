@@ -67,11 +67,11 @@ func (repo *SpecAttributeRepository) TypeCreate(ctx context.Context, table_name 
 		createComponentType.Description,
 		createComponentType.IsActive)
 
-	sa, err := parseSpecAttribute(row)
+	newSA, err := parseSpecAttribute(row)
 	if err != nil {
 		return SpecAttribute{}, err
 	}
-	return sa, nil
+	return newSA, nil
 }
 
 func (repo *SpecAttributeRepository) TypeUpdate(ctx context.Context, table_name string, id int, updateSpecAttribute UpdateSpecAttribute) (SpecAttribute, error) {
@@ -86,11 +86,11 @@ func (repo *SpecAttributeRepository) TypeUpdate(ctx context.Context, table_name 
 		updateSpecAttribute.IsActive,
 		id)
 
-	sa, err := parseSpecAttribute(row)
+	updatedSA, err := parseSpecAttribute(row)
 	if err != nil {
 		return SpecAttribute{}, err
 	}
-	return sa, nil
+	return updatedSA, nil
 }
 func (repo *SpecAttributeRepository) TypeDelete(ctx context.Context, table_name string, id int) error {
 	query := "delete from " + table_name + " where id = $1"
