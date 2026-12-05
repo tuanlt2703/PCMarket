@@ -69,6 +69,10 @@ type SpecAttributeService struct {
 	logger *slog.Logger
 }
 
+func NewSpecAttributeService(repo *SpecAttributeRepository, log *slog.Logger) *SpecAttributeService {
+	return &SpecAttributeService{repo: repo, logger: log}
+}
+
 func (svc *SpecAttributeService) checkTable(attribute_type string) (string, error) {
 	table_name, exists := attribute_tables[attribute_type]
 	if !exists {

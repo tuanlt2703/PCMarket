@@ -14,7 +14,7 @@ type SpecAttributeHandler struct {
 	logger *slog.Logger
 }
 
-func NewComponentTypeHandler(svc *SpecAttributeService, log *slog.Logger) *SpecAttributeHandler {
+func NewSpecAttributeHandler(svc *SpecAttributeService, log *slog.Logger) *SpecAttributeHandler {
 	return &SpecAttributeHandler{svc: svc, logger: log}
 }
 
