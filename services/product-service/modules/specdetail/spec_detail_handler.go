@@ -44,7 +44,7 @@ func (handler *SpecDetailHandler) Get(c *gin.Context) {
 		return
 	}
 
-	spec, err := compHandler.Get(ctx, id)
+	spec, err := compHandler.GetByID(ctx, id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

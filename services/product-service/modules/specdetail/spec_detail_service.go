@@ -18,7 +18,7 @@ func NewSpecDetailService(repo *SpecDetailRepository, log *slog.Logger) *SpecDet
 func (svc *SpecDetailService) GetModelComponentName(ctx context.Context, id int) (string, error) {
 	log := logger.FromContext(ctx, svc.logger)
 
-	comp_name, err := svc.GetModelComponentName(ctx, id)
+	comp_name, err := svc.repo.GetModelComponentName(ctx, id)
 	if err != nil {
 		log.ErrorContext(ctx, "Failed to get model's component name",
 			"id", id,

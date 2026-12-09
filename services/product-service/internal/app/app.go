@@ -5,6 +5,7 @@ import (
 	"product-service/internal/infrastructure/database"
 	"product-service/modules/catalog"
 	"product-service/modules/specattribute"
+	"product-service/modules/specdetail"
 
 	"github.com/gin-gonic/gin"
 )
@@ -25,6 +26,7 @@ func NewApp(db *database.DB, log *slog.Logger) *gin.Engine {
 	modules := []Module{
 		catalog.NewModule(db, log),
 		specattribute.NewSpecAttributeModule(db, log),
+		specdetail.NewSpecDetailModule(db, log),
 	}
 
 	publicAPIV1 := router.Group("/api/v1")

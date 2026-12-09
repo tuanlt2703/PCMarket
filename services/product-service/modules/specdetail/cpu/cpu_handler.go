@@ -18,8 +18,8 @@ func NewComponent(db *database.DB, log *slog.Logger) *CpuHandler {
 func (handler *CpuHandler) GetComponentName() string {
 	return "cpu"
 }
-func (handler *CpuHandler) Get(ctx context.Context, id int) (any, error) {
-	return nil, nil
+func (handler *CpuHandler) GetByID(ctx context.Context, id int) (any, error) {
+	return handler.svc.GetByID(ctx, id)
 }
 func (handler *CpuHandler) Create(ctx context.Context, id int) (any, error) {
 	return nil, nil
