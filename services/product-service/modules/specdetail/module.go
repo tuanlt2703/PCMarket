@@ -3,6 +3,7 @@ package specdetail
 import (
 	"log/slog"
 	"product-service/internal/infrastructure/database"
+	"product-service/modules/specdetail/cpu"
 
 	"github.com/gin-gonic/gin"
 )
@@ -12,7 +13,9 @@ type SpecDetailModule struct {
 }
 
 func NewSpecDetailModule(db *database.DB, log *slog.Logger) *SpecDetailModule {
-	registry := NewRegistry()
+	registry := NewRegistry(
+		cpu.NewComponent(db, log),
+	)
 
 	sdRepo := NewSpecDetailRepository(db, log)
 	sdSvc := NewSpecDetailService(sdRepo, log)

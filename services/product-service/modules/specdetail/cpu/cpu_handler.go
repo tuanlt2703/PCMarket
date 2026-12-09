@@ -12,11 +12,14 @@ type CpuHandler struct {
 }
 
 func NewComponent(db *database.DB, log *slog.Logger) *CpuHandler {
-	return &CpuHandler{}
+	return &CpuHandler{
+		svc:    NewCPUService(NewCPURepository(db, log), log),
+		logger: log,
+	}
 }
 
 func (handler *CpuHandler) GetComponentName() string {
-	return "cpu"
+	return "CPU"
 }
 func (handler *CpuHandler) GetByID(ctx context.Context, id int) (any, error) {
 	return handler.svc.GetByID(ctx, id)

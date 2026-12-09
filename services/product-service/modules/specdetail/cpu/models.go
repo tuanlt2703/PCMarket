@@ -31,8 +31,8 @@ type CPUSpec struct {
 	UnlockedMultiplier       bool      `json:"unlocked_multiplier"`
 	CoolerIncluded           bool      `json:"cooler_included"`
 	MaxOperatingTemperatureC float64   `json:"max_operating_temperature_c"`
-	SupportedMemoryTypes     []int64   `json:"supported_memory_types"`
-	SupportedInstructionSets []int64   `json:"supported_instruction_sets"`
+	SupportedMemoryTypes     []string  `json:"supported_memory_types"`
+	SupportedInstructionSets []string  `json:"supported_instruction_sets"`
 	CreatedAt                time.Time `json:"created_at"`
 	UpdatedAt                time.Time `json:"updated_at"`
 }
