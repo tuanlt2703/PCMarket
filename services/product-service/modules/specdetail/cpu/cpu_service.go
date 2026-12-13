@@ -27,3 +27,24 @@ func (svc *CPUService) GetByID(ctx context.Context, id int) (CPUSpec, error) {
 
 	return cpu, err
 }
+
+func (svc *CPUService) Create(ctx context.Context, id int, createCPUSpec CreateCPUSpec) (CPUSpec, error) {
+	log := logger.FromContext(ctx, svc.logger)
+
+	newSpec, err := svc.repo.Create(ctx, id, createCPUSpec)
+	if err != nil {
+		log.ErrorContext(ctx, "Failed to create CPU Spec",
+			"model_id", id,
+			"model_name", createCPUSpec.ModelName,
+			"error", err,
+		)
+		return newSpec, err
+	}
+
+	log.InfoContext(ctx, "CPU Spec created",
+		"model_id", newSpec.ModelID,
+		"model_name", newSpec.ModelName,
+	)
+
+	return newSpec, nil
+}

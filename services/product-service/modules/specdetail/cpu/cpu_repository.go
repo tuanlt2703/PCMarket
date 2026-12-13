@@ -2,8 +2,10 @@ package cpu
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"product-service/internal/infrastructure/database"
+	"product-service/internal/infrastructure/logger"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -48,4 +50,91 @@ func (repo *CPURepository) GetByID(ctx context.Context, id int) (CPUSpec, error)
 		return CPUSpec{}, err
 	}
 	return cpu, nil
+}
+
+func (repo *CPURepository) Create(ctx context.Context, model_id int, createModel CreateCPUSpec) (CPUSpec, error) {
+	var newSpec CPUSpec
+	err := pgx.BeginFunc(ctx, repo.db.Conn(), func(tx pgx.Tx) error {
+		query := `insert into cpu_specs (model_id, architecture_id, cpu_series_id, socket_id, core_count, thread_count,
+                                         base_clock_mhz, max_boost_clock_mhz, l1_cache_kb, l2_cache_mb, l3_cache_mb, tdp_w,
+                                         has_integrated_graphics, integrated_gpu_chipset_id, max_memory_capacity_gb,
+                                         memory_channel_count, pcie_generation_id, unlocked_multiplier, cooler_included,
+                                         max_operating_temperature_c)
+		                         values ($1, $2, $3, $4, $5, $6, 
+								         $7, $8, $9, $10, $11, $12, 
+								         $13, $14, $15,
+								         $16, $17, $18, $19, 
+								         $20)
+		                      returning id`
+
+		var id int64
+		err := tx.QueryRow(ctx, query,
+			model_id,
+			createModel.ArchitectureID,
+			createModel.SeriesID,
+			createModel.SocketID,
+			createModel.CoreCount,
+			createModel.ThreadCount,
+			createModel.BaseClockMHz,
+			createModel.MaxBoostClockMHz,
+			createModel.L1CacheKB,
+			createModel.L2CacheMB,
+			createModel.L3CacheMB,
+			createModel.TDPW,
+			createModel.HasIntegratedGraphics,
+			createModel.IntergratedGPUID,
+			createModel.MaxMemoryCapacityGB,
+			createModel.MemoryChannelCount,
+			createModel.PCIEID,
+			createModel.UnlockedMultiplier,
+			createModel.CoolerIncluded,
+			createModel.MaxOperatingTemperatureC).Scan(&id)
+		if err != nil {
+			return err
+		}
+
+		err = repo.replaceJunctionRows(ctx, tx, id, "cpu_supported_memory_types", "memory_type_id", createModel.SupportedMemoryTypeIDs)
+		if err != nil {
+			return err
+		}
+
+		err = repo.replaceJunctionRows(ctx, tx, id, "cpu_supported_instruction_sets", "instruction_set_id", createModel.SupportedInstructionSetIDs)
+		if err != nil {
+			return err
+		}
+
+		newSpec, err = parseCPUSpec(tx.QueryRow(ctx, `select * from cpu_spec_detail where id = $1`, id))
+		return err
+	})
+
+	if err != nil {
+		return CPUSpec{}, err
+	}
+	return newSpec, nil
+}
+
+func (repo *CPURepository) replaceJunctionRows(ctx context.Context, tx pgx.Tx, modelID int64, join_table, join_column string, ids []int64) error {
+	log := logger.FromContext(ctx, repo.logger)
+
+	deleteSQL := fmt.Sprintf("DELETE FROM %s WHERE cpu_model_id = $1", join_table)
+	if _, err := tx.Exec(ctx, deleteSQL, modelID); err != nil {
+		log.ErrorContext(ctx, "Failed to delete old rows from junction table",
+			"detele_query", deleteSQL,
+		)
+		return err
+	}
+
+	// unnest turns the id array into rows, so all ids are inserted in one statement.
+	insertSQL := fmt.Sprintf(
+		"INSERT INTO %s (cpu_model_id, %s) SELECT DISTINCT $1::bigint, u.id FROM unnest($2::bigint[]) AS u(id)",
+		join_table, join_column,
+	)
+	if _, err := tx.Exec(ctx, insertSQL, modelID, ids); err != nil {
+		log.ErrorContext(ctx, "Failed to insert new rows into junction table",
+			"insert_query", insertSQL,
+		)
+		return err
+	}
+
+	return nil
 }
