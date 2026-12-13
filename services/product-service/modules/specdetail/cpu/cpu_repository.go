@@ -65,7 +65,7 @@ func (repo *CPURepository) Create(ctx context.Context, model_id int, createModel
 								         $13, $14, $15,
 								         $16, $17, $18, $19, 
 								         $20)
-		                      returning id`
+		                      returning model_id`
 
 		var id int64
 		err := tx.QueryRow(ctx, query,
@@ -103,7 +103,7 @@ func (repo *CPURepository) Create(ctx context.Context, model_id int, createModel
 			return err
 		}
 
-		newSpec, err = parseCPUSpec(tx.QueryRow(ctx, `select * from cpu_spec_detail where id = $1`, id))
+		newSpec, err = parseCPUSpec(tx.QueryRow(ctx, `select * from cpu_spec_detail where model_id = $1`, id))
 		return err
 	})
 
