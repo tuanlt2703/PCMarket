@@ -19,7 +19,7 @@ func NewSpecDetailHandler(svc *SpecDetailService, log *slog.Logger, registry *Co
 	return &SpecDetailHandler{svc: svc, logger: log, compRegistry: registry}
 }
 
-func (handler *SpecDetailHandler) Get(c *gin.Context) {
+func (handler *SpecDetailHandler) findRegistryComponent(c *gin.Context) (ComponentHandler, int, error) {
 	ctx := c.Request.Context()
 	log := logger.FromContext(ctx, handler.logger)
 
@@ -29,22 +29,32 @@ func (handler *SpecDetailHandler) Get(c *gin.Context) {
 			"id", c.Param("id"),
 		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
+		return nil, 0, err
 	}
 
 	comp_name, err := handler.svc.GetModelComponentName(ctx, id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
+		return nil, 0, err
 	}
 
 	compHandler, err := handler.compRegistry.GetRegistry(comp_name)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return nil, 0, err
+	}
+
+	return compHandler, id, nil
+}
+
+func (handler *SpecDetailHandler) Get(c *gin.Context) {
+	compHandler, id, err := handler.findRegistryComponent(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	spec, err := compHandler.GetByID(ctx, id)
+	spec, err := compHandler.GetByID(c, id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

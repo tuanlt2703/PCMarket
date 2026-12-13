@@ -1,9 +1,10 @@
 package cpu
 
 import (
-	"context"
 	"log/slog"
 	"product-service/internal/infrastructure/database"
+
+	"github.com/gin-gonic/gin"
 )
 
 type CpuHandler struct {
@@ -21,15 +22,15 @@ func NewComponent(db *database.DB, log *slog.Logger) *CpuHandler {
 func (handler *CpuHandler) GetComponentName() string {
 	return "CPU"
 }
-func (handler *CpuHandler) GetByID(ctx context.Context, id int) (any, error) {
-	return handler.svc.GetByID(ctx, id)
+func (handler *CpuHandler) GetByID(c *gin.Context, id int) (any, error) {
+	return handler.svc.GetByID(c.Request.Context(), id)
 }
-func (handler *CpuHandler) Create(ctx context.Context, id int) (any, error) {
+func (handler *CpuHandler) Create(c *gin.Context, id int) (any, error) {
 	return nil, nil
 }
-func (handler *CpuHandler) Update(ctx context.Context, id int) (any, error) {
+func (handler *CpuHandler) Update(c *gin.Context, id int) (any, error) {
 	return nil, nil
 }
-func (handler *CpuHandler) Delete(ctx context.Context, id int) error {
+func (handler *CpuHandler) Delete(c *gin.Context, id int) error {
 	return nil
 }
