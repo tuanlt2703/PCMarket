@@ -67,3 +67,22 @@ func (svc *CPUService) Update(ctx context.Context, id int, updateCPUSpec PatchCP
 
 	return newSpec, nil
 }
+
+func (svc *CPUService) Delete(ctx context.Context, id int) error {
+	log := logger.FromContext(ctx, svc.logger)
+
+	err := svc.repo.Delete(ctx, id)
+	if err != nil {
+		log.ErrorContext(ctx, "Failed to delete CPU Spec",
+			"model_id", id,
+			"error", err,
+		)
+		return err
+	}
+
+	log.InfoContext(ctx, "CPU Spec delete",
+		"model_id", id,
+	)
+
+	return nil
+}

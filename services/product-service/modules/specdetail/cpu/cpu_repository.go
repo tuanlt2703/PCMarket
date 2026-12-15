@@ -187,6 +187,21 @@ func (repo *CPURepository) Update(ctx context.Context, model_id int, createModel
 	return updateSpec, nil
 }
 
+func (repo *CPURepository) Delete(ctx context.Context, model_id int) error {
+	query := `delete from cpu_specs where model_id = $1`
+
+	result, err := repo.db.Conn().Exec(ctx, query, model_id)
+	if err != nil {
+		return err
+	}
+
+	if result.RowsAffected() == 0 {
+		return fmt.Errorf("Not found any row matches id %v", model_id)
+	}
+
+	return nil
+}
+
 func (repo *CPURepository) replaceJunctionRows(ctx context.Context, tx pgx.Tx, modelID int, join_table, join_column string, ids []int64) error {
 	log := logger.FromContext(ctx, repo.logger)
 

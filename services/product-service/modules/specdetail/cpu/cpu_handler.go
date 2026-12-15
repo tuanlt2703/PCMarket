@@ -75,5 +75,11 @@ func (handler *CpuHandler) Update(c *gin.Context, id int) (any, error) {
 }
 
 func (handler *CpuHandler) Delete(c *gin.Context, id int) error {
+	err := handler.svc.Delete(c.Request.Context(), id)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return err
+	}
+
 	return nil
 }
