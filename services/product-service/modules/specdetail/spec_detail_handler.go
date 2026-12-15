@@ -79,7 +79,18 @@ func (handler *SpecDetailHandler) Create(c *gin.Context) {
 }
 
 func (handler *SpecDetailHandler) Update(c *gin.Context) {
+	compHandler, id, err := handler.findRegistryComponent(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
 
+	updateSpec, err := compHandler.Update(c, id)
+	if err != nil {
+		return
+	}
+
+	c.JSON(http.StatusCreated, updateSpec)
 }
 
 func (handler *SpecDetailHandler) Delete(c *gin.Context) {

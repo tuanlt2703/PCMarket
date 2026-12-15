@@ -32,10 +32,10 @@ func (handler *CpuHandler) Create(c *gin.Context, id int) (any, error) {
 	ctx := c.Request.Context()
 	log := logger.FromContext(ctx, handler.logger)
 
-	var createCPUSpec CreateCPUSpec
+	var createCPUSpec PatchCPUSpec
 	err := c.ShouldBindJSON(&createCPUSpec)
 	if err != nil {
-		log.ErrorContext(ctx, "Invalid CreateCPUSpec request",
+		log.ErrorContext(ctx, "Invalid PatchCPUSpec request",
 			"error", err,
 		)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -52,7 +52,26 @@ func (handler *CpuHandler) Create(c *gin.Context, id int) (any, error) {
 }
 
 func (handler *CpuHandler) Update(c *gin.Context, id int) (any, error) {
-	return nil, nil
+	ctx := c.Request.Context()
+	log := logger.FromContext(ctx, handler.logger)
+
+	var updateCPUSpec PatchCPUSpec
+	err := c.ShouldBindJSON(&updateCPUSpec)
+	if err != nil {
+		log.ErrorContext(ctx, "Invalid PatchCPUSpec request",
+			"error", err,
+		)
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return nil, err
+	}
+
+	updateSpec, err := handler.svc.Update(ctx, id, updateCPUSpec)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return nil, err
+	}
+
+	return updateSpec, nil
 }
 
 func (handler *CpuHandler) Delete(c *gin.Context, id int) error {
